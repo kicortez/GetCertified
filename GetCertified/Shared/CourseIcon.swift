@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// A course's icon, loaded by name from the asset catalog (`Assets.xcassets/icons`).
-/// The icons are bundled with the app for simplicity, not downloaded.
+/// The icons ship with the app to keep things simple; nothing is downloaded.
 /// If the name has no matching asset, it shows a plain tinted tile instead.
 struct CourseIcon: View {
   let name: String

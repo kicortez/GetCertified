@@ -9,11 +9,10 @@ protocol TrainingListServiceProtocol {
 /// Stores the training list on the device and applies the cart rules: no duplicates, removal by ID,
 /// and the summary totals (count, hours, and days at `hoursPerDay`).
 ///
-/// This is the integration point for a backend. The rules and the summary calculation live here,
-/// not in the controller or views, so a backend service can take them over by implementing
-/// `TrainingListServiceProtocol` and returning a `TrainingList` with server-calculated totals.
-/// The controller and views don't change. Failures are reported the way a backend would report
-/// them: as a `ServiceError` with a message the user can read.
+/// A backend would plug in here. The rules and the summary calculation live in this service so a
+/// backend can take them over by implementing `TrainingListServiceProtocol` and returning a
+/// `TrainingList` with totals it calculated, without changes to the controller or views. Failures
+/// are thrown as a `ServiceError` with a message the user can read, as a backend would report them.
 struct TrainingListService: TrainingListServiceProtocol {
   enum ServiceError: LocalizedError, Equatable {
     /// The saved list couldn't be read or decoded.
@@ -67,8 +66,8 @@ struct TrainingListService: TrainingListServiceProtocol {
     return makeList(items)
   }
 
-  /// Dummy sleep: reading a local file is instant, so this simulates network latency to keep
-  /// the loading state briefly visible. Remove it when a real backend is connected.
+  /// Fake latency: reading a local file is instant, so this keeps the loading state on screen
+  /// for a moment. Remove it once a real backend is connected.
   private func simulateLatency() async throws {
     try await Task.sleep(for: .seconds(1))
   }

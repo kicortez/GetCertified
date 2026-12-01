@@ -6,8 +6,8 @@ protocol BookingServiceProtocol {
 
 /// Stands in for the training center's booking endpoint.
 ///
-/// Note: this is the point where an actual backend should be connected. For now it waits
-/// briefly to mimic a network call and returns a generated reference number.
+/// A real backend would plug in here. For now it waits briefly, like a network call would,
+/// and returns a generated reference number.
 struct MockBookingService: BookingServiceProtocol {
   enum ServiceError: LocalizedError {
     case unavailable

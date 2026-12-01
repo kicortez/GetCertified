@@ -8,9 +8,9 @@ A SwiftUI app for browsing training and certification courses and requesting to 
 
 | Tab | What the user does |
 |---|---|
-| **Home** | Sees a hero banner, "Popular" and "New" course rows, and a tip of the day. |
-| **Courses** | Browses and searches the catalog, opens a course, and adds it to their training list. |
-| **Book** | Reviews the training list, then submits one booking request with contact details and a preferred start date. A reference number comes back. |
+| Home | Sees a hero banner, "Popular" and "New" course rows, and a tip of the day. |
+| Courses | Browses and searches the catalog, opens a course, and adds it to their training list. |
+| Book | Reviews the training list, then submits one booking request with contact details and a preferred start date. A reference number comes back. |
 
 In the old app, the inquiry form asked only for personal details. In the rebuild, the user collects trainings into a training list first, then sends one request that says what they want and when.
 
@@ -23,12 +23,11 @@ View  ──▶  Controller (@Observable)  ──▶  Service protocol  ──�
                                                                   (bundled JSON, file, mock)
 ```
 
-- **Views** own their controllers as `@State` and contain no data logic.
-- **Controllers** are `@Observable` and hold the state a screen needs. Their service comes in through `init` behind a protocol.
-- **Services** are the only code that touches data. Today that means bundled JSON, a local file and a mock booking endpoint. Each one is the place where a real backend would plug in, and no view or controller would have to change.
-- **Shared state:** the training list is the only state that crosses features (Courses writes to it, Book reads from it). It lives in one `TrainingListController` that the `App` owns and injects with `.environment(_:)`.
+Views own their controllers as `@State` and contain no data logic. Controllers are `@Observable`, hold the state a screen needs, and get their service through `init` behind a protocol. Services are the only code that touches data: today that's bundled JSON, a local file and a mock booking endpoint. A real backend would replace a service, and no view or controller would have to change.
 
-Concurrency: the target uses `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, so UI-facing types are main-actor by default, with no `@MainActor` annotations spread through the code. Anything that has to run off the main actor must be marked `nonisolated` explicitly.
+The training list is the only state shared across features. Courses writes to it and Book reads from it, through one `TrainingListController` that the `App` owns and injects with `.environment(_:)`.
+
+The target uses `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor`, so UI-facing types run on the main actor without `@MainActor` annotations. Anything that has to run off the main actor is marked `nonisolated`.
 
 ## Key decisions
 
@@ -44,7 +43,7 @@ Every decision, with the alternatives that were considered, is recorded in the [
 
 ## Known limitations
 
-These are deliberate cuts for now, listed so the gaps aren't a surprise:
+I left these out on purpose, for now:
 
 - All data is local. The catalog, training list and booking services add a simulated delay so loading states show up as they would with a network.
 - Training-list file I/O runs on the main actor. That's fine at this size, and it's the first thing to move off the main actor if the list grows.
@@ -70,7 +69,8 @@ Open `GetCertified.xcodeproj` in Xcode 27 or later. The project uses Xcode's JSO
 
 ## Working with AI
 
-This app was built with Claude Code. I set the architecture, the conventions and the product decisions, and I reviewed every change before committing it. Two practices kept that review manageable:
+This app was built with Claude Code. I set the architecture, the conventions and the product decisions, and I reviewed every change before committing it. Two habits kept that review manageable.
 
-- **Scoped context files:** the root [`CLAUDE.md`](CLAUDE.md) holds project-wide rules (isolation, project format, conventions). Each feature folder has its own `CLAUDE.md` describing that feature's layering and invariants, so the AI loads only the context for the code it's touching.
-- **Small, reviewable commits:** work was done in phases, and each one stopped for my review before the next began. See the [commit history](https://github.com/kicortez/GetCertified/commits/main).
+Context files are scoped. The root [`CLAUDE.md`](CLAUDE.md) holds project-wide rules (isolation, project format, conventions), and each feature folder has its own `CLAUDE.md` with that feature's layering and invariants, so the AI loads only the context for the code it's touching.
+
+Commits are small. I worked in phases and reviewed each one before starting the next; the [commit history](https://github.com/kicortez/GetCertified/commits/main) shows them.
